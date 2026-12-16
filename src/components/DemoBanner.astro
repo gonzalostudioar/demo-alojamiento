@@ -1,0 +1,13 @@
+---
+/** Franja obligatoria en demos de portfolio: deja claro que no es un cliente real. */
+const { href = process.env.PORTFOLIO_URL ?? '' } = Astro.props;
+const autor = process.env.AUTOR_NOMBRE;
+---
+<div class="demo-banner" role="note">
+  <span>Proyecto conceptual de portfolio: Cuatro Lengas es un complejo de cabañas ficticio, no es un cliente real.</span>
+  {href && <a href={href}>{autor ? `Diseñado y creado por ${autor}` : "Diseño y creación de páginas web"} · ver más trabajos →</a>}
+</div>
+<style>
+  .demo-banner { font: 500 12.5px/1.35 system-ui, sans-serif; background: #0b2630; color: #e7eeec; text-align: center; padding: .55rem 1rem; display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  .demo-banner a { color: #f2c14e; }
+</style>

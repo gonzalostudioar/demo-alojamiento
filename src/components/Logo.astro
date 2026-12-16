@@ -1,0 +1,13 @@
+---
+/** Marca de Cuatro Lengas: frontón de cabaña con cuatro lengas adentro + logotipo. */
+interface Props { size?: number; text?: boolean }
+const { size = 34, text = true } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true" class="logo-mark">
+  <path d="M18 2.5 33.5 14v19.5h-31V14Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+  <g fill="currentColor">
+    <path d="M10 30.5 12.4 21l2.4 9.5Z" /><path d="M15.2 30.5 18 18.5l2.8 12Z" /><path d="M21.2 30.5 23.6 21l2.4 9.5Z" />
+  </g>
+  <path d="M7.5 30.5 9 24.5l1.5 6Z" fill="#f2c14e" />
+</svg>
+{text && <span class="logo-word">Cuatro Lengas</span>}

@@ -1,0 +1,48 @@
+---
+import Logo from './Logo.astro';
+import Topo from './Topo.astro';
+import { site, waLink } from '../config/site';
+---
+<footer class="foot">
+  <Topo seed={41} rings={16} cx={1100} cy={700} class="foot-topo" />
+  <div class="container">
+    <div class="foot-top">
+      <p class="foot-word">Cuatro <span>Lengas</span></p>
+      <a class="btn btn--retama" href="#reservar">Consultar fechas</a>
+    </div>
+    <div class="foot-grid">
+      <div>
+        <h2>Las cabañas</h2>
+        <p>Tres cabañas de madera en una hectárea de bosque de coihues, en Puerto Manzano. Las atienden Ana y Tomás, que viven en el mismo terreno.</p>
+      </div>
+      <div>
+        <h2>Dónde</h2>
+        <p>{site.contact.street}<br />{site.contact.city}, {site.contact.region}</p>
+        <p><a href={site.contact.mapsUrl} target="_blank" rel="noopener">Abrir en el mapa ↗</a></p>
+      </div>
+      <div>
+        <h2>Estadía</h2>
+        <ul>
+          <li>Check-in desde las {site.stay.checkin.replace(':00', '')} h</li>
+          <li>Check-out hasta las {site.stay.checkout.replace(':', '.')} h</li>
+          <li>{site.contact.hours}</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp {site.contact.phone}</a></li>
+          <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+          <li>Instagram {site.social.instagram}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <span>© 2026 {site.name}. Tarifas orientativas en pesos argentinos, sujetas a confirmación.</span>
+      <span>Proyecto conceptual de portfolio: negocio ficticio, no es un cliente real.</span>
+    </div>
+  </div>
+</footer>
+<style>
+  .foot :global(.foot-topo) { color: rgb(242 193 78 / .08); }
+</style>

@@ -1,0 +1,225 @@
+---
+/**
+ * Consulta de disponibilidad → WhatsApp. Mantiene la clase `cform` (y `.status`) para el contrato de las pruebas de calidad.
+ * Valida fechas (entrada desde hoy, salida posterior), capacidad de la cabaña elegida y calcula un estimado orientativo
+ * noche por noche según la temporada. Se puede precargar desde la URL (?entrada=&salida=&huespedes=&cabana=) o desde
+ * cualquier link con `data-cabana="<slug>"`.
+ */
+import { site } from '../config/site';
+import { cabanas, seasons } from '../data/cabanas';
+const data = JSON.stringify({
+  cabanas: cabanas.map(({ slug, name, guests, prices }) => ({ slug, name, guests, prices })),
+  min: Object.fromEntries(seasons.map((s) => [s.key, s.minNights])),
+  discount: site.stay.directDiscount,
+});
+---
+<form class="cform qform" data-wa={site.contact.whatsapp} data-info={data} novalidate>
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <label class="full">
+    <span>Nombre y apellido</span>
+    <input name="nombre" autocomplete="name" required minlength="2" placeholder="Ej.: Julieta Ferreyra" />
+  </label>
+  <label>
+    <span>Entrada</span>
+    <input name="entrada" type="date" required />
+  </label>
+  <label>
+    <span>Salida</span>
+    <input name="salida" type="date" required />
+  </label>
+  <label>
+    <span>Adultos</span>
+    <select name="adultos">{[1, 2, 3, 4, 5, 6].map((n) => <option selected={n === 2}>{n}</option>)}</select>
+  </label>
+  <label>
+    <span>Menores <small>(hasta 12 años)</small></span>
+    <select name="menores">{[0, 1, 2, 3, 4].map((n) => <option>{n}</option>)}</select>
+  </label>
+  <fieldset class="full">
+    <legend>Cabaña</legend>
+    <div class="picks">
+      <label class="pick"><input type="radio" name="cabana" value="" checked /><span><b>La que esté libre</b><small>Te ofrecemos opciones</small></span></label>
+      {cabanas.map((c) => (
+        <label class="pick"><input type="radio" name="cabana" value={c.slug} /><span><b>{c.name}</b><small>Hasta {c.guests} personas</small></span></label>
+      ))}
+    </div>
+  </fieldset>
+  <label class="check full">
+    <input type="checkbox" name="mascota" value="sí" />
+    <span>Viajo con mascota <small>(perros de hasta 25 kg, sin cargo)</small></span>
+  </label>
+  <label class="full">
+    <span>Comentarios <small>(opcional)</small></span>
+    <textarea name="comentarios" rows="3" placeholder="Horario estimado de llegada, cuna para bebé, si querés que prendamos la tinaja…"></textarea>
+  </label>
+  <div class="estimate full" aria-live="polite" hidden>
+    <p class="est-main"></p>
+    <p class="est-note"></p>
+  </div>
+  <button type="submit" class="btn btn--wa">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c.3 1.6 1.4 3 3 4l1.2-1 2 1-.4 1.6c-3.3.2-6.6-3-6.5-6.4L10.4 8l1 2z"/></svg>
+    Consultar por WhatsApp
+  </button>
+  <p class="status" role="status" aria-live="polite"></p>
+  <p class="fine">Respondemos en el día con disponibilidad y precio final. La reserva se confirma con una seña del {site.stay.deposit} % por transferencia.</p>
+</form>
+<script>
+  type Info = { cabanas: { slug: string; name: string; guests: number; prices: Record<string, number> }[]; min: Record<string, number>; discount: number };
+  const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const SEASON_NAME: Record<string, string> = { baja: 'baja', media: 'media', alta: 'alta' };
+  const seasonOf = (m: number, d: number) => (m === 0 || m === 1 || m === 6 || (m === 11 && d >= 26) ? 'alta' : [2, 7, 8, 11].includes(m) ? 'media' : 'baja');
+  const ars = (n: number) => '$' + (Math.round(n / 100) * 100).toLocaleString('es-AR');
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parse = (v: string) => new Date(v + 'T12:00');
+  const pretty = (v: string) => { const d = parse(v); return `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+
+  document.querySelectorAll<HTMLFormElement>('form.qform').forEach((form) => {
+    const info: Info = JSON.parse(form.dataset.info!);
+    const status = form.querySelector('.status') as HTMLElement;
+    const inp = form.querySelector<HTMLInputElement>('input[name=entrada]')!;
+    const out = form.querySelector<HTMLInputElement>('input[name=salida]')!;
+    const adultos = form.querySelector<HTMLSelectElement>('select[name=adultos]')!;
+    const menores = form.querySelector<HTMLSelectElement>('select[name=menores]')!;
+    const radios = [...form.querySelectorAll<HTMLInputElement>('input[name=cabana]')];
+    const est = form.querySelector<HTMLElement>('.estimate')!;
+    const today = iso(new Date());
+    inp.min = today;
+
+    const guests = () => Number(adultos.value) + Number(menores.value);
+    const chosen = () => radios.find((r) => r.checked)?.value ?? '';
+    const unitFor = () => {
+      const slug = chosen();
+      if (slug) return info.cabanas.find((c) => c.slug === slug)!;
+      return info.cabanas.find((c) => c.guests >= guests()) ?? info.cabanas[info.cabanas.length - 1];
+    };
+    const nights = () => (inp.value && out.value ? Math.round((parse(out.value).getTime() - parse(inp.value).getTime()) / 864e5) : 0);
+
+    const validate = () => {
+      inp.setCustomValidity(''); out.setCustomValidity(''); radios.forEach((r) => r.setCustomValidity(''));
+      if (inp.value && inp.value < today) inp.setCustomValidity('La fecha de entrada tiene que ser de hoy en adelante.');
+      if (inp.value) {
+        const next = parse(inp.value); next.setDate(next.getDate() + 1); out.min = iso(next);
+      }
+      if (inp.value && out.value && nights() < 1) out.setCustomValidity('La salida tiene que ser posterior a la entrada.');
+      const slug = chosen();
+      const u = info.cabanas.find((c) => c.slug === slug);
+      if (u && guests() > u.guests) radios.find((r) => r.checked)!.setCustomValidity(`${u.name} es para hasta ${u.guests} personas. Elegí otra cabaña o "La que esté libre".`);
+    };
+
+    const estimate = () => {
+      validate();
+      const n = nights();
+      if (!n || n < 1 || !inp.validity.valid) { est.hidden = true; return; }
+      const u = unitFor();
+      let total = 0;
+      const d = parse(inp.value);
+      const first = seasonOf(d.getMonth(), d.getDate());
+      for (let i = 0; i < n; i++) { total += u.prices[seasonOf(d.getMonth(), d.getDate())]; d.setDate(d.getDate() + 1); }
+      const direct = total * (1 - info.discount / 100);
+      const min = info.min[first];
+      est.hidden = false;
+      est.querySelector('.est-main')!.innerHTML = `<span>${n} ${n === 1 ? 'noche' : 'noches'} en ${u.name}${chosen() ? '' : ' (sugerida)'} · temporada ${SEASON_NAME[first]}</span><strong>${ars(direct)}</strong><s>${ars(total)}</s>`;
+      est.querySelector('.est-note')!.textContent = (n < min ? `En temporada ${SEASON_NAME[first]} la estadía mínima es de ${min} noches; igual consultanos por huecos entre reservas. ` : '') + `Estimado orientativo con el ${info.discount} % de reserva directa. El precio final te lo confirmamos por WhatsApp.`;
+    };
+
+    const setVal = (name: string, v: string | null) => {
+      if (!v) return;
+      const el = form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name=${name}]`);
+      if (name === 'cabana') { radios.forEach((r) => (r.checked = r.value === v)); return; }
+      if (el) el.value = v;
+    };
+    const prefill = (p: URLSearchParams) => {
+      setVal('entrada', p.get('entrada')); setVal('salida', p.get('salida')); setVal('cabana', p.get('cabana'));
+      const h = Number(p.get('huespedes'));
+      if (h) { adultos.value = String(Math.min(6, Math.max(1, h))); menores.value = '0'; }
+      estimate();
+    };
+    prefill(new URLSearchParams(location.search));
+    // Atajos desde las fichas y el buscador del inicio
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-cabana]');
+      if (a) setTimeout(() => { setVal('cabana', a.dataset.cabana!); estimate(); }, 0);
+    });
+    form.addEventListener('prefill', (e) => prefill((e as CustomEvent<URLSearchParams>).detail));
+
+    form.addEventListener('input', estimate);
+    form.addEventListener('change', estimate);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      validate();
+      if (!form.checkValidity()) {
+        form.classList.add('touched');
+        const bad = form.querySelector('input:invalid, select:invalid, textarea:invalid') as HTMLInputElement | null;
+        const custom = bad?.validity.customError ? bad.validationMessage : '';
+        status.textContent = custom
+          ? `Revisá ${bad!.type === 'radio' ? 'la cabaña' : 'las fechas'}: ${custom}`
+          : 'Revisá los campos marcados: nombre, entrada y salida son obligatorios.';
+        bad?.focus();
+        return;
+      }
+      const f = new FormData(form);
+      if (f.get('botcheck')) return;
+      const n = nights();
+      const a = Number(f.get('adultos')), m = Number(f.get('menores'));
+      const u = info.cabanas.find((c) => c.slug === f.get('cabana'));
+      const lines = [
+        '¡Hola Cuatro Lengas! Quiero consultar disponibilidad:',
+        `• Nombre: ${f.get('nombre')}`,
+        `• Entrada: ${pretty(String(f.get('entrada')))}`,
+        `• Salida: ${pretty(String(f.get('salida')))} (${n} ${n === 1 ? 'noche' : 'noches'})`,
+        `• Huéspedes: ${a} ${a === 1 ? 'adulto' : 'adultos'}${m ? `, ${m} ${m === 1 ? 'menor' : 'menores'}` : ''}`,
+        `• Cabaña: ${u ? u.name : 'la que esté libre'}`,
+        `• Mascota: ${f.get('mascota') ? 'sí' : 'no'}`,
+      ];
+      const c = String(f.get('comentarios') || '').trim();
+      if (c) lines.push(`• Comentarios: ${c}`);
+      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+      form.classList.remove('touched');
+      status.textContent = 'Abrimos WhatsApp con tu consulta lista para enviar. Te respondemos en el día.';
+    });
+  });
+</script>
+<style>
+  .qform { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; }
+  .full, .status, .fine, .qform > button { grid-column: 1 / -1; }
+  label, legend { display: grid; gap: .4rem; font: 600 .86rem/1.3 var(--font-body); color: var(--c-ink); }
+  label small, legend small { font-weight: 400; color: var(--c-muted); }
+  label, fieldset, input, select, textarea { min-width: 0; }
+  input, select, textarea { width: 100%; min-height: 50px; padding: .8rem .95rem; border: 1.5px solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-input); font: 400 1rem/1.3 var(--font-body); color: var(--c-ink); }
+  textarea { resize: vertical; }
+  input[type=date] { padding-inline: .65rem; }
+  input:focus, select:focus, textarea:focus { border-color: var(--c-teal); outline: 2px solid var(--c-teal); outline-offset: 0; }
+  :global(.qform.touched) input:invalid, :global(.qform.touched) select:invalid { border-color: var(--c-error); background: #fdf1ee; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { margin-bottom: .55rem; padding: 0; }
+  .picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  .pick { position: relative; display: block; }
+  .pick input { position: absolute; inset: 0; opacity: 0; min-height: 0; margin: 0; cursor: pointer; }
+  .pick span { display: grid; gap: .15rem; height: 100%; min-height: 64px; padding: .7rem .8rem; border: 1.5px solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-input); transition: background .2s, border-color .2s, color .2s; }
+  .pick b { font: 400 1.08rem/1.15 var(--font-display); }
+  .pick small { font: 400 .8rem/1.3 var(--font-body); color: var(--c-muted); }
+  .pick input:checked + span { background: var(--c-lake); border-color: var(--c-lake); color: var(--c-snow); }
+  .pick input:checked + span small { color: var(--c-on-lake-muted); }
+  .pick input:focus-visible + span { outline: 3px solid var(--c-teal); outline-offset: 2px; }
+  :global(.qform.touched) .pick input:invalid + span { border-color: var(--c-error); }
+  .pick:hover span { border-color: var(--c-ink); }
+  .check { display: flex; align-items: center; gap: .7rem; font-weight: 500; min-height: 44px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--c-lake); }
+  .estimate { background: var(--c-fog); border-left: 4px solid var(--c-retama); padding: .9rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; display: grid; gap: .35rem; }
+  .estimate[hidden] { display: none; }
+  .est-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; }
+  .est-main :global(span) { flex-basis: 100%; font-size: .92rem; color: var(--c-muted); }
+  .est-main :global(strong) { font: 400 1.6rem/1.1 var(--font-display); }
+  .est-main :global(s) { color: var(--c-muted); font-size: .95rem; }
+  .est-note { font-size: .88rem; color: var(--c-muted); }
+  .qform > button { justify-self: start; }
+  .hp { position: absolute; left: -9999px; }
+  .status { min-height: 1.5em; font-size: .98rem; font-weight: 600; color: var(--c-teal); }
+  :global(.qform.touched) .status { color: var(--c-error); }
+  .fine { font-size: .88rem; color: var(--c-muted); }
+  @media (max-width: 720px) { .picks { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) {
+    .qform { grid-template-columns: 1fr 1fr; }
+    .qform > button { justify-self: stretch; }
+  }
+</style>

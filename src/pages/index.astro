@@ -1,0 +1,697 @@
+---
+import Base from '../layouts/Base.astro';
+import MobileNav from '../components/MobileNav.astro';
+import Logo from '../components/Logo.astro';
+import Topo from '../components/Topo.astro';
+import FAQ from '../components/FAQ.astro';
+import Gallery from '../components/Gallery.astro';
+import ConsultaForm from '../components/ConsultaForm.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site, waLink } from '../config/site';
+import { cabanas, seasons, ars, minPrice } from '../data/cabanas';
+import { unsplash } from '../lib/img';
+import { lodgingSchema } from '../lib/schema';
+import '../styles/theme.css';
+
+const P = {
+  hero: 'photo-1631630259742-c0f0b17c6c10',
+  bahia: 'photo-1612611155301-ac3e1734c91c',
+  valle: 'photo-1719253150872-37585c473b4a',
+  desayuno: 'photo-1632848177559-53468b7c864f',
+  perro: 'photo-1619999882198-6e88694f1e3a',
+  arrayanes: 'photo-1630076794428-df2db35c8669',
+  bayo: 'photo-1536099628539-95dfc331bf33',
+  cascada: 'photo-1734316910563-2c86b013fb03',
+  kayak: 'photo-1630163748836-27285ac9fe0a',
+  muelle: 'photo-1665360062081-d4bac68cd79b',
+  lagos: 'photo-1679412413557-426ca01912d2',
+};
+const hero = unsplash(P.hero, { w: 900, ratio: 4 / 5, q: 72 });
+const ogImage = unsplash(P.hero, { w: 1200, ratio: 1.91 }).src;
+const bahia = unsplash(P.bahia, { w: 360, ratio: 1 });
+const valle = unsplash(P.valle, { w: 1100, ratio: 4 / 3 });
+const desayuno = unsplash(P.desayuno, { w: 720, ratio: 4 / 3 });
+const perro = unsplash(P.perro, { w: 640, ratio: 4 / 3 });
+
+const minAll = Math.min(...cabanas.map(minPrice));
+const discount = site.stay.directDiscount;
+
+const incluido = [
+  { t: 'Limpieza', d: 'Repaso cada tres noches en estadías largas.', i: 'M15 3l-4 10M6 13h9l1.5 8h-12zM9 17v4M12 17v4' },
+  { t: 'Leña sin límite', d: 'Cortada y seca, en el leñero de cada deck.', i: 'M4 17l16-6M4 11l16 6M12 4c2 2 3 4 0 6-3-2-2-4 0-6z' },
+  { t: 'Wifi por fibra', d: 'Alcanza para trabajar y hacer videollamadas.', i: 'M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19.5h.01' },
+  { t: 'Estacionamiento', d: 'Dentro del terreno, al lado de cada cabaña.', i: 'M5 20V4h7a5 5 0 0 1 0 10H5' },
+  { t: 'Ropa blanca', d: 'Sábanas, toallas y toallones de pileta.', i: 'M4 8h16v10H4zM4 12h16M8 8V5h8v3' },
+  { t: 'Parrilla y fogonero', d: 'Con carbón de cortesía la primera noche.', i: 'M4 9h16l-2 6H6zM8 15l-2 5M16 15l2 5M9 5v2M12 4v3M15 5v2' },
+  { t: 'Mascotas', d: 'Perros de hasta 25 kg, sin cargo.', i: 'M7 13c-2 3 0 7 5 7s7-4 5-7-3-2-5-2-3-1-5 2zM6 9a1.5 2 0 1 0 0 .1M18 9a1.5 2 0 1 0 0 .1M9.5 5.5a1.5 2 0 1 0 0 .1M14.5 5.5a1.5 2 0 1 0 0 .1' },
+  { t: 'Cuna y silla alta', d: 'Sin cargo, pedilas al reservar.', i: 'M5 20V9M19 20V9M5 13h14M5 17h14M9 13v4M12 13v4M15 13v4M4 9h16' },
+];
+
+const zona = [
+  { t: 'Bosque de Arrayanes', m: '15 min hasta Bahía La Mansa', tags: ['todo'], img: P.arrayanes, alt: 'Pasarela de madera entre los troncos color canela de los arrayanes', d: 'El bosque de troncos color canela de la península de Quetrihué. Se llega por un sendero de 12 km desde Bahía La Mansa, a pie o en bici, o en catamarán. Llevá agua y salí temprano.' },
+  { t: 'Cerro Bayo', m: '25 min en auto', tags: ['invierno', 'verano'], img: P.bayo, alt: 'Laderas nevadas de un centro de esquí con el lago y nubes al fondo', d: 'El centro de esquí de la villa, de junio a septiembre según la nieve. En verano, aerosilla y senderos de montaña.' },
+  { t: 'Mirador Belvedere y cascada Inayacal', m: '20 min en auto', tags: ['todo'], img: P.cascada, alt: 'Cascada cayendo entre rocas cubiertas de musgo en el bosque', d: 'La mejor vista de la bahía y del lago Correntoso, y a pocos pasos el sendero corto a la cascada.' },
+  { t: 'Kayak en Bahía Manzano', m: 'A 600 m, caminando', tags: ['verano'], img: P.kayak, alt: 'Tres personas remando en kayak por el lago con el bosque de fondo', d: 'La bajada al lago más cercana. En temporada alquilan kayaks dobles y tablas en la playa.' },
+  { t: 'Ruta de los Siete Lagos', m: 'Día completo', tags: ['todo'], img: P.lagos, alt: 'Vista de una bahía turquesa entre árboles con montañas de fondo', d: 'Unos 110 km de lagos y bosque hasta San Martín de los Andes. Te armamos el itinerario con las paradas que valen la pena.' },
+];
+const tagName: Record<string, string> = { verano: 'Verano', invierno: 'Invierno', todo: 'Todo el año' };
+
+const opiniones = [
+  { q: 'Llegamos con nieve y la salamandra ya estaba prendida. Los chicos todavía hablan de la tinaja bajo las estrellas.', n: 'Mariela R.', o: 'Córdoba', s: 'Casa Lenga · julio' },
+  { q: 'Consultamos por WhatsApp un martes a la noche y a los diez minutos teníamos precio y fotos de la cabaña. El pan del desayuno es un capítulo aparte.', n: 'Federico y Lucía', o: 'Buenos Aires', s: 'Ñire · marzo' },
+  { q: 'Fuimos con Toba, nuestro perro, y fue el que menos quería volver. Ana nos marcó en un mapa los senderos que se pueden hacer con perro.', n: 'Sofía G.', o: 'Rosario', s: 'Coihue · noviembre' },
+];
+
+const galeria = [
+  { id: 'photo-1631586821527-47cf7e72bb0d', alt: 'Mesada de madera de la cocina con la ventana abierta al bosque' },
+  { id: 'photo-1699580305385-3ad937a35e82', alt: 'Ventana de una cabaña de troncos con un gato sentado en el alféizar' },
+  { id: P.muelle, alt: 'Muelle de madera sobre el lago con montañas nevadas y cielo nublado' },
+  { id: 'photo-1633815286602-4b4fed0f1576', alt: 'Cerro nevado visto desde la ventana de una cabaña' },
+  { id: 'photo-1633084426862-3a8c25aa7ce5', alt: 'Frasco de dulce de frambuesa casero con una cuchara, junto a una taza' },
+  { id: P.bahia, alt: 'Bahía turquesa rodeada de bosque vista desde un mirador' },
+];
+
+const faqs = [
+  { q: '¿A qué hora es el check-in y el check-out?', a: `El check-in es desde las 15 h y el check-out hasta las 10.30 h. Si llegás después de las 22 h, avisanos y te dejamos la llave en una caja de seguridad. Reservando directo, el check-out se extiende hasta las 13 h si la cabaña no tiene entrada ese día.` },
+  { q: '¿Aceptan mascotas?', a: 'Sí: perros de hasta 25 kg, sin cargo y hasta dos por cabaña. Pedimos que no suban a camas ni sillones y que no queden solos adentro. El terreno no está cercado por completo, así que fuera de la cabaña van con correa.' },
+  { q: '¿Tienen cochera o estacionamiento?', a: 'Cada cabaña tiene su lugar dentro del terreno; Coihue con techo y Lenga con dos lugares. Los últimos 900 m son de ripio consolidado: en invierno recomendamos llevar cadenas.' },
+  { q: '¿El desayuno está incluido?', a: 'Sí. A las 8.30 te dejamos en la puerta una canasta con pan de masa madre, dulces caseros de frambuesa y rosa mosqueta, manteca, yogur, fruta, café y té. Si alguien es celíaco, avisanos y la armamos sin TACC.' },
+  { q: '¿Cómo se reserva y qué seña piden?', a: `Nos escribís con las fechas, te confirmamos disponibilidad y precio final, y la reserva queda firme con una seña del ${site.stay.deposit} % por transferencia. El saldo se paga al llegar, en efectivo, transferencia o tarjeta.` },
+  { q: '¿Cuál es la política de cancelación?', a: 'Devolvemos la seña completa si cancelás hasta 15 días antes de la entrada. Con menos anticipación la guardamos como crédito para otra fecha dentro de los 12 meses.' },
+  { q: '¿Hay wifi y señal de celular?', a: 'Wifi por fibra óptica en las tres cabañas, suficiente para trabajar y hacer videollamadas. La señal de celular es buena en todo el terreno.' },
+  { q: '¿Se puede ir con chicos?', a: 'Sí. Tenemos cuna y silla alta sin cargo (pedilas al consultar). Los menores de 3 años no pagan.' },
+];
+---
+<Base image={ogImage} schema={lodgingSchema({ image: ogImage })}>
+  <MobileNav slot="header" brand={site.name}
+    links={[{ href: '#cabanas', label: 'Cabañas' }, { href: '#tarifas', label: 'Tarifas' }, { href: '#llegar', label: 'Cómo llegar' }, { href: '#zona', label: 'Qué hacer' }, { href: '#preguntas', label: 'Preguntas' }]}
+    cta={{ href: '#reservar', label: 'Consultar fechas' }}>
+    <Logo slot="logo" />
+  </MobileNav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <Topo seed={7} rings={15} cx={980} cy={380} class="hero-topo" />
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          Puerto Manzano · Villa La Angostura
+        </p>
+        <h1>Tres cabañas de madera entre coihues, a <span class="hl">600&nbsp;metros</span> del lago.</h1>
+        <p class="lede">Desayuno casero en la puerta, leña lista para prender y Ana y Tomás a mano para recomendarte qué hacer. Consultá fechas y reservá directo, sin intermediarios.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#reservar">Consultar disponibilidad</a>
+          <a class="btn btn--ghost" href="#cabanas">Ver las cabañas</a>
+        </div>
+        <ul class="hero-facts">
+          <li><strong>Desde {ars(minAll)}</strong><span>por noche, desayuno incluido</span></li>
+          <li><strong>{discount} % menos</strong><span>reservando directo</span></li>
+          <li><strong>Mascotas</strong><span>bienvenidas, sin cargo</span></li>
+        </ul>
+      </div>
+      <figure class="hero-fig">
+        <div class="gable hero-img">
+          <img src={hero.src} srcset={hero.srcset} sizes="(max-width: 900px) 92vw, 44vw" width={hero.width} height={hero.height}
+            alt="Living de la cabaña Coihue: salamandra encendida, sillón y ventanales al bosque" fetchpriority="high" loading="eager" decoding="async" />
+        </div>
+        <img class="hero-inset" src={bahia.src} srcset={bahia.srcset} sizes="160px" width={bahia.width} height={bahia.height}
+          alt="Bahía turquesa rodeada de bosque, vista desde el mirador" loading="eager" decoding="async" />
+        <figcaption>Living de Coihue · abajo, la bahía a 600 m</figcaption>
+      </figure>
+    </div>
+
+    <div class="container">
+      <form class="qsearch" action="#reservar" aria-label="Buscar disponibilidad">
+        <label><span>Entrada</span><input type="date" name="entrada" /></label>
+        <label><span>Salida</span><input type="date" name="salida" /></label>
+        <label><span>Huéspedes</span>
+          <select name="huespedes">{[1, 2, 3, 4, 5, 6].map((n) => <option value={n} selected={n === 2}>{n} {n === 1 ? 'persona' : 'personas'}</option>)}</select>
+        </label>
+        <button class="btn btn--retama" type="submit">Ver disponibilidad</button>
+        <p class="qs-note">Respondemos en el día por WhatsApp · {discount} % menos que en las plataformas de reservas</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- EL LUGAR -->
+  <section id="lugar" class="section place">
+    <div class="container place-grid">
+      <figure class="place-fig" data-reveal>
+        <img src={valle.src} srcset={valle.srcset} sizes="(max-width: 900px) 100vw, 55vw" width={valle.width} height={valle.height}
+          alt="Cabañas de techo a dos aguas entre el bosque de coníferas, con el valle y las montañas de fondo" loading="lazy" decoding="async" />
+      </figure>
+      <div class="place-copy" data-reveal>
+        <p class="kicker">El lugar</p>
+        <h2>Una hectárea de bosque y tres cabañas. Nada más.</h2>
+        <p>En 2014 Ana y Tomás dejaron Neuquén capital, compraron un terreno en Puerto Manzano y fueron levantando las cabañas de a una, con madera de la zona. Viven en la casa de la entrada: si se corta la luz, si querés leña o si no sabés qué hacer con la tarde, están a veinte metros.</p>
+        <p class="muted">Lejos del ruido del centro, pero a siete kilómetros de todo: supermercado, restaurantes y la terminal de micros.</p>
+        <dl class="place-facts">
+          <div><dt>1 ha</dt><dd>de bosque de coihues y cipreses</dd></div>
+          <div><dt>600 m</dt><dd>a la bajada a Bahía Manzano</dd></div>
+          <div><dt>7 km</dt><dd>al centro de Villa La Angostura</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- CABAÑAS -->
+  <section id="cabanas" class="section units">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Las cabañas</p>
+        <h2>Elegí según cuántos son y cómo viajan.</h2>
+        <p class="lede">Las tres tienen calefacción que funciona de verdad en julio, cocina equipada, deck propio y vista al bosque.</p>
+      </div>
+      <div class="unit-list">
+        {cabanas.map((c, i) => {
+          const a = unsplash(c.photos[0].id, { w: 760, ratio: 4 / 5 });
+          const b = unsplash(c.photos[1].id, { w: 420, ratio: 1 });
+          return (
+            <article class={`unit ${i % 2 ? 'unit--flip' : ''}`} id={`cabana-${c.slug}`} data-reveal>
+              <div class="unit-media">
+                <div class="gable unit-main">
+                  <img src={a.src} srcset={a.srcset} sizes="(max-width: 900px) 86vw, 40vw" width={a.width} height={a.height} alt={c.photos[0].alt} loading="lazy" decoding="async" />
+                </div>
+                <img class="unit-second" src={b.src} srcset={b.srcset} sizes="(max-width: 900px) 40vw, 18vw" width={b.width} height={b.height} alt={c.photos[1].alt} loading="lazy" decoding="async" />
+              </div>
+              <div class="unit-body">
+                <p class="unit-num">Cabaña 0{i + 1}</p>
+                <h3>{c.name}</h3>
+                <p class="unit-short">{c.short}</p>
+                <dl class="unit-specs">
+                  <div><dt>Personas</dt><dd>Hasta {c.guests}</dd></div>
+                  <div><dt>Superficie</dt><dd>{c.size} m²</dd></div>
+                  <div><dt>Camas</dt><dd>{c.beds}</dd></div>
+                </dl>
+                <p>{c.desc}</p>
+                <ul class="ticks">{c.features.map((f) => <li>{f}</li>)}</ul>
+                <div class="unit-foot">
+                  <p class="unit-price"><span>Desde</span> <strong>{ars(minPrice(c))}</strong> <span>la noche</span></p>
+                  <a class="btn" href="#reservar" data-cabana={c.slug}>Consultar {c.name}</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- INCLUIDO -->
+  <section id="incluido" class="section dark incl">
+    <Topo seed={19} rings={16} cx={200} cy={700} class="dark-topo" />
+    <div class="container incl-grid">
+      <div class="incl-intro" data-reveal>
+        <p class="kicker">Incluido en todas las cabañas</p>
+        <h2>Lo que no tenés que llevar ni pagar aparte.</h2>
+        <figure class="breakfast">
+          <img src={desayuno.src} srcset={desayuno.srcset} sizes="(max-width: 900px) 100vw, 40vw" width={desayuno.width} height={desayuno.height}
+            alt="Pan casero con dulce de frambuesa, frasco de dulce y café sobre una tabla" loading="lazy" decoding="async" />
+          <figcaption><strong>El desayuno de canasta.</strong> Pan de masa madre horneado esa mañana, dulces caseros de frambuesa y rosa mosqueta, yogur, fruta, café y té. A las 8.30, en tu puerta.</figcaption>
+        </figure>
+      </div>
+      <ul class="incl-list" data-reveal>
+        {incluido.map((x) => (
+          <li>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={x.i} /></svg>
+            <div><strong>{x.t}</strong><span>{x.d}</span></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- TARIFAS -->
+  <section id="tarifas" class="section rates">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Tarifas 2026-2027</p>
+        <h2>Precios por noche, claros desde el principio.</h2>
+        <p class="lede">Valores orientativos por cabaña (no por persona), con desayuno incluido. Te confirmamos el precio final según fechas y cantidad de noches.</p>
+      </div>
+      <div class="rates-wrap" data-reveal>
+        <table class="rates-table">
+          <caption class="sr-only">Tarifas orientativas por noche según cabaña y temporada, en pesos argentinos</caption>
+          <thead>
+            <tr><th scope="col">Cabaña</th>{seasons.map((s) => <th scope="col" class={`s-${s.key}`}>Temporada {s.name.toLowerCase()}</th>)}</tr>
+          </thead>
+          <tbody>
+            {cabanas.map((c) => (
+              <tr>
+                <th scope="row"><span class="rt-name">{c.name}</span><span class="rt-cap">hasta {c.guests} personas</span></th>
+                {seasons.map((s) => <td data-label={`Temporada ${s.name.toLowerCase()}`}>{ars(c.prices[s.key])}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul class="season-legend">
+          {seasons.map((s) => (
+            <li class={`s-${s.key}`}><strong>{s.name}</strong><span>{s.months}</span><em>Mínimo {s.minNights} noches</em></li>
+          ))}
+        </ul>
+        <p class="rates-note muted">Fines de semana largos: mínimo 3 noches. Menores de 3 años sin cargo. Seña del {site.stay.deposit} % para confirmar; el saldo, al llegar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVÁ DIRECTO -->
+  <section id="directo" class="direct">
+    <div class="container direct-grid" data-reveal>
+      <div class="direct-big">
+        <p class="kicker">Reservá directo</p>
+        <p class="direct-num">{discount}<span>%</span></p>
+        <p class="direct-lead">menos que en las plataformas de reservas, en cualquier fecha y cabaña.</p>
+      </div>
+      <div class="direct-copy">
+        <h2>La comisión que no pagamos, te la descontamos a vos.</h2>
+        <p>Seguimos publicados en las plataformas de siempre, pero cada reserva que llega por ahí nos cuesta una comisión. Si nos escribís directo, ese ahorro va a tu bolsillo.</p>
+        <ul class="ticks ticks--dark">
+          <li><strong>{discount} % de descuento</strong> sobre la tarifa publicada.</li>
+          <li><strong>Check-out hasta las 13 h</strong> si la cabaña no tiene entrada ese día.</li>
+          <li><strong>Seña del {site.stay.deposit} %</strong> y el resto al llegar, sin cargos por servicio.</li>
+          <li><strong>Hablás con nosotros</strong>, no con un centro de atención: cambios de fecha sin vueltas.</li>
+        </ul>
+        <a class="btn" href="#reservar">Consultar fechas</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓMO LLEGAR -->
+  <section id="llegar" class="section how">
+    <div class="container how-grid">
+      <div class="how-copy" data-reveal>
+        <p class="kicker">Cómo llegar</p>
+        <h2>A una hora y diez del aeropuerto de Bariloche.</h2>
+        <ol class="routes">
+          <li>
+            <h3>En avión</h3>
+            <p>Volás a Bariloche (desde Buenos Aires son unas 2 h 20 min). Desde el aeropuerto son unos 80 km por la Ruta 40 bordeando el Nahuel Huapi. Si no alquilás auto, te coordinamos un remís de confianza.</p>
+          </li>
+          <li>
+            <h3>En auto</h3>
+            <p>Desde Neuquén capital, unos 460 km por la Ruta 237 y luego la 40. Estamos 7 km antes del centro de la villa: el desvío a Puerto Manzano está señalizado y los últimos 900 m son de ripio consolidado.</p>
+          </li>
+          <li>
+            <h3>En micro</h3>
+            <p>Hay servicios directos a la terminal de Villa La Angostura. Avisanos el horario y te pasamos a buscar sin cargo.</p>
+          </li>
+        </ol>
+        <p class="winter"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M4.9 6l14.2 12M4.9 18 19.1 6M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg> De junio a septiembre puede nevar en la ruta: llevá cadenas y consultá el estado del camino antes de salir.</p>
+        <a class="btn btn--ghost" href={site.contact.mapsUrl} target="_blank" rel="noopener">Abrir en el mapa ↗</a>
+      </div>
+      <figure class="map" data-reveal>
+        <svg viewBox="0 0 600 470" role="img" aria-labelledby="map-t map-d">
+          <title id="map-t">Esquema de cómo llegar</title>
+          <desc id="map-d">Desde el aeropuerto de Bariloche, por la Ruta 40 bordeando el lago Nahuel Huapi hasta Puerto Manzano, 7 km antes del centro de Villa La Angostura.</desc>
+          <rect width="600" height="470" fill="#dde4e0" />
+          <g fill="none" stroke="#c9d3ce" stroke-width="1">
+            <path d="M-20 80c120-40 260 20 380-10s180-60 260-30" /><path d="M-20 40c140-30 250 30 390 0s170-50 250-20" /><path d="M-20 420c160 10 300-40 420-10s150 20 220 0" />
+          </g>
+          <path class="lake" d="M60 205c40-30 95-38 140-26 30 8 52 30 92 26 46-4 70-36 118-30 52 6 66 44 108 52 30 6 50 0 62 16 14 20-6 46-40 52-44 8-70-12-112 6-40 18-52 52-104 58-60 6-80-28-130-26-42 2-58 28-96 18-40-10-52-46-44-74 4-30 26-42 6-72Z" fill="#b5d0d4" />
+          <path d="M98 220c8 22 4 48 18 66 10 13 30 12 34 26" fill="none" stroke="#dde4e0" stroke-width="14" stroke-linecap="round" />
+          <path d="M98 220c8 22 4 48 18 66 10 13 30 12 34 26" fill="none" stroke="#9fbf96" stroke-width="9" stroke-linecap="round" />
+          <path class="route" d="M520 372c-24-18-30-56-24-88 6-34-12-58-44-70-40-16-74-34-118-44-52-12-92-4-136-10-34-4-62-18-92-38" fill="none" stroke="#0f3340" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9" />
+          <g font-family="Onest, system-ui, sans-serif" font-size="14" fill="#13262b">
+            <circle cx="520" cy="372" r="7" fill="#0f3340" /><text x="470" y="405" font-weight="600">Aeropuerto</text><text x="470" y="422">Bariloche</text>
+            <circle cx="440" cy="330" r="4" fill="#46585b" /><text x="372" y="358" fill="#46585b">Bariloche centro</text>
+            <circle cx="490" cy="252" r="4" fill="#46585b" /><text x="502" y="250" fill="#46585b">Dina Huapi</text>
+            <circle cx="110" cy="164" r="6" fill="#46585b" /><text x="22" y="140" font-weight="600">Villa La</text><text x="22" y="156" font-weight="600">Angostura</text>
+            <text x="124" y="262" fill="#4f6a44" font-size="12">Bosque de</text><text x="124" y="276" fill="#4f6a44" font-size="12">Arrayanes</text>
+            <text x="60" y="64" fill="#46585b">Cerro Bayo ▲</text>
+            <text x="300" y="268" fill="#1b5f6d" font-style="italic" font-size="16">Lago Nahuel Huapi</text>
+            <text x="396" y="176" fill="#0f3340" font-size="12" font-weight="600">RUTA 40</text>
+          </g>
+          <g transform="translate(196 176)">
+            <circle r="17" fill="#f2c14e" stroke="#0f3340" stroke-width="2.5" />
+            <path d="M0-9 8-3v10h-16V-3Z" fill="#0f3340" />
+          </g>
+          <g font-family="Onest, system-ui, sans-serif" fill="#13262b"><text x="160" y="124" font-size="15" font-weight="700">Cuatro Lengas</text><text x="160" y="142" font-size="12" fill="#46585b">Puerto Manzano</text></g>
+          <text x="590" y="460" text-anchor="end" font-family="Onest, system-ui, sans-serif" font-size="11" fill="#46585b">Esquema orientativo, no a escala</text>
+        </svg>
+        <figcaption><span>80 km · 1 h 10 min</span> desde el aeropuerto de Bariloche</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- QUÉ HACER -->
+  <section id="zona" class="section zone">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Qué hacer en la zona</p>
+        <h2>Lago en verano, nieve en invierno, bosque todo el año.</h2>
+        <p class="lede">Lo que más recomendamos a los huéspedes, con el tiempo de viaje desde la cabaña. Al llegar te damos un mapa marcado a mano.</p>
+      </div>
+      <div class="zone-grid">
+        {zona.map((z, i) => {
+          const im = unsplash(z.img, i === 0 ? { w: 900, ratio: 4 / 5 } : { w: 520, ratio: 4 / 3 });
+          return (
+            <article class={`spot ${i === 0 ? 'spot--big' : ''}`} data-reveal>
+              <img src={im.src} srcset={im.srcset} sizes={i === 0 ? '(max-width: 900px) 100vw, 42vw' : '(max-width: 640px) 100vw, (max-width: 900px) 50vw, 26vw'} width={im.width} height={im.height} alt={z.alt} loading="lazy" decoding="async" />
+              <div class="spot-body">
+                <p class="spot-meta">{z.m}</p>
+                <h3>{z.t}</h3>
+                <p>{z.d}</p>
+                <p class="spot-tags">{z.tags.map((t) => <span class={`tag tag--${t}`}>{tagName[t]}</span>)}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERÍA -->
+  <section class="section gallery-sec" aria-labelledby="gal-t">
+    <div class="container">
+      <div class="gal-head" data-reveal>
+        <h2 id="gal-t">Un día cualquiera acá.</h2>
+        <p class="muted">Tocá una foto para verla grande.</p>
+      </div>
+      <Gallery images={galeria} ratio={1} cols={3} />
+    </div>
+  </section>
+
+  <!-- OPINIONES -->
+  <section id="opiniones" class="section reviews">
+    <div class="container reviews-grid">
+      <div class="reviews-head" data-reveal>
+        <p class="kicker">Opiniones</p>
+        <h2>Lo que cuentan los que ya vinieron.</h2>
+        <p class="score"><strong>4,9</strong><span><span class="stars" aria-hidden="true">★★★★★</span>Promedio de las reseñas de huéspedes de las últimas dos temporadas.</span></p>
+      </div>
+      <div class="quotes">
+        {opiniones.map((o) => (
+          <figure class="quote" data-reveal>
+            <blockquote><p>{o.q}</p></blockquote>
+            <figcaption><strong>{o.n}</strong><span>{o.o} · {o.s}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS -->
+  <section id="preguntas" class="section faqs">
+    <div class="container faq-grid">
+      <div class="faq-side" data-reveal>
+        <p class="kicker">Preguntas frecuentes</p>
+        <h2>Antes de reservar.</h2>
+        <figure class="pet">
+          <img src={perro.src} srcset={perro.srcset} sizes="(max-width: 900px) 100vw, 34vw" width={perro.width} height={perro.height}
+            alt="Perro husky descansando sobre un banco de madera en el bosque" loading="lazy" decoding="async" />
+          <figcaption>Los perros son bienvenidos: sin cargo y con agua fresca en el deck.</figcaption>
+        </figure>
+        <p class="muted">¿No está tu pregunta? <a href={waLink('¡Hola Cuatro Lengas! Tengo una pregunta antes de reservar:')} target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
+      </div>
+      <div data-reveal><FAQ items={faqs} /></div>
+    </div>
+  </section>
+
+  <!-- RESERVAR -->
+  <section id="reservar" class="section dark book">
+    <Topo seed={73} rings={17} cx={1150} cy={160} class="dark-topo" />
+    <div class="container book-grid">
+      <div class="book-copy">
+        <p class="kicker">Consultá disponibilidad</p>
+        <h2>Contanos las fechas y te respondemos en el día.</h2>
+        <p class="lede">Completá el formulario y se abre WhatsApp con tu consulta lista para enviar. Ves un estimado al instante; el precio final te lo confirmamos nosotros.</p>
+        <ul class="book-points">
+          <li>{discount} % menos que en las plataformas de reservas</li>
+          <li>Seña del {site.stay.deposit} % por transferencia, el resto al llegar</li>
+          <li>Devolución completa cancelando hasta 15 días antes</li>
+        </ul>
+        <div class="book-alt">
+          <p>¿Preferís otro medio?</p>
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          <a href={`tel:${site.contact.phone.replace(/[^+\d]/g, '')}`}>{site.contact.phone}</a>
+        </div>
+      </div>
+      <div class="book-card">
+        <ConsultaForm />
+      </div>
+    </div>
+  </section>
+
+  <SiteFooter slot="footer" />
+  <WhatsAppButton slot="footer" label="Consultar por WhatsApp" />
+</Base>
+
+<script>
+  // Buscador del inicio: pasa fechas y huéspedes al formulario de consulta y baja hasta él.
+  const qs = document.querySelector<HTMLFormElement>('form.qsearch');
+  const target = document.querySelector<HTMLFormElement>('form.qform');
+  if (qs && target) {
+    const inp = qs.querySelector<HTMLInputElement>('[name=entrada]')!;
+    const out = qs.querySelector<HTMLInputElement>('[name=salida]')!;
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    inp.min = iso(new Date());
+    inp.addEventListener('change', () => {
+      if (!inp.value) return;
+      const d = new Date(inp.value + 'T12:00'); d.setDate(d.getDate() + 1); out.min = iso(d);
+      if (!out.value || out.value <= inp.value) { d.setDate(d.getDate() + 2); out.value = iso(d); }
+    });
+    qs.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p = new URLSearchParams();
+      for (const [k, v] of new FormData(qs)) if (v) p.set(k, String(v));
+      target.dispatchEvent(new CustomEvent('prefill', { detail: p }));
+      document.getElementById('reservar')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      setTimeout(() => target.querySelector<HTMLInputElement>('[name=nombre]')?.focus({ preventScroll: true }), 500);
+    });
+  }
+</script>
+
+<style>
+  /* Marco "frontón de cabaña" */
+  .gable { clip-path: var(--gable); overflow: hidden; }
+  .gable img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* HERO */
+  .hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(3rem, 6vw, 4.5rem); }
+  .hero :global(.hero-topo) { color: rgb(27 95 109 / .13); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .hero-copy { display: grid; gap: 1.4rem; justify-items: start; }
+  h1 { font-size: clamp(2.5rem, 5.6vw, 4.7rem); line-height: 1.02; letter-spacing: -.02em; max-width: 15ch; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .hero-facts { list-style: none; margin: .5rem 0 0; padding: 1.25rem 0 0; display: grid; grid-template-columns: repeat(3, auto); gap: 1.75rem; border-top: 1px solid var(--c-line-strong); }
+  .hero-facts li { display: grid; gap: .15rem; }
+  .hero-facts strong { font: 400 1.2rem/1.2 var(--font-display); }
+  .hero-facts span { font-size: .88rem; color: var(--c-muted); }
+  .hero-fig { margin: 0; position: relative; justify-self: end; width: min(100%, 520px); }
+  .hero-img { aspect-ratio: 4 / 5; background: var(--c-fog-2); }
+  .hero-inset { position: absolute; left: -2.2rem; bottom: 2.4rem; width: clamp(110px, 14vw, 168px); aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 6px solid var(--c-fog); }
+  .hero-fig figcaption { margin-top: .7rem; font-size: .85rem; color: var(--c-muted); text-align: right; }
+
+  .qsearch { margin-top: clamp(2.5rem, 5vw, 3.5rem); display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: .75rem; align-items: end; padding: 1.1rem; background: var(--c-snow); border-radius: 14px; box-shadow: 0 1px 0 var(--c-line), 0 18px 40px -24px rgb(15 51 64 / .45); }
+  .qsearch label { display: grid; gap: .35rem; font: 600 .78rem/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); }
+  .qsearch input, .qsearch select { width: 100%; min-height: 50px; padding: .7rem .85rem; border: 1.5px solid var(--c-line-strong); border-radius: var(--radius-sm); background: #fff; font: 500 1rem/1.2 var(--font-body); color: var(--c-ink); letter-spacing: 0; text-transform: none; }
+  .qsearch .btn { min-height: 50px; }
+  .qsearch input[type=date] { padding-inline: .65rem; }
+  .qs-note { grid-column: 1 / -1; font-size: .86rem; color: var(--c-muted); }
+  .qsearch > *, .qsearch input, .qsearch select { min-width: 0; }
+
+  /* LUGAR */
+  .place { padding-top: clamp(2rem, 5vw, 4rem); }
+  .place-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .place-fig { margin: 0; }
+  .place-fig img { width: 100%; border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; }
+  .place-copy { display: grid; gap: 1.1rem; }
+  .place-facts { margin: .75rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-top: 1px solid var(--c-line-strong); padding-top: 1.25rem; }
+  .place-facts dt { font: 400 2rem/1 var(--font-display); color: var(--c-teal); }
+  .place-facts dd { margin: .35rem 0 0; font-size: .9rem; color: var(--c-muted); line-height: 1.4; }
+
+  /* CABAÑAS */
+  .units { background: var(--c-snow); }
+  .unit-list { display: grid; gap: clamp(4rem, 8vw, 7rem); }
+  .unit { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .unit--flip .unit-media { order: 2; }
+  .unit-media { position: relative; padding-bottom: 3rem; }
+  .unit-main { aspect-ratio: 4 / 5; width: 82%; background: var(--c-fog-2); }
+  .unit--flip .unit-main { margin-left: auto; }
+  .unit-second { position: absolute; right: 0; bottom: 0; width: 44%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); border: 6px solid var(--c-snow); }
+  .unit--flip .unit-second { right: auto; left: 0; }
+  .unit-body { display: grid; gap: 1rem; align-content: start; }
+  .unit-num { font: 600 .78rem/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--c-teal); }
+  .unit h3 { font-size: clamp(2.6rem, 5vw, 3.8rem); line-height: 1; }
+  .unit-short { font-size: 1.1rem; color: var(--c-muted); margin-top: -.35rem; }
+  .unit-specs { display: grid; grid-template-columns: auto auto 1fr; gap: 1.5rem; margin: .25rem 0; padding: .9rem 0; border-block: 1px solid var(--c-line); }
+  .unit-specs dt { font: 600 .72rem/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted); }
+  .unit-specs dd { margin: .3rem 0 0; font-weight: 600; line-height: 1.35; }
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .45rem 1.25rem; }
+  .ticks li { position: relative; padding-left: 1.6rem; font-size: .98rem; line-height: 1.45; }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: .28em; width: 1rem; height: .55rem; border-left: 2px solid var(--c-moss); border-bottom: 2px solid var(--c-moss); transform: rotate(-45deg) scale(.85); transform-origin: 30% 60%; }
+  .unit-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .75rem; padding-top: 1.25rem; border-top: 1px solid var(--c-line); }
+  .unit-price { display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; }
+  .unit-price span { font-size: .9rem; color: var(--c-muted); }
+  .unit-price strong { font: 400 1.9rem/1 var(--font-display); }
+
+  /* INCLUIDO */
+  .dark :global(.dark-topo) { color: rgb(242 193 78 / .09); }
+  .incl-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .incl-intro { display: grid; gap: 1.5rem; }
+  .breakfast { margin: .5rem 0 0; display: grid; gap: 1rem; }
+  .breakfast img { width: 100%; border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; }
+  .breakfast figcaption { color: var(--c-on-lake-muted); font-size: 1rem; }
+  .breakfast strong { color: var(--c-on-lake); }
+  .incl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; align-self: center; }
+  .incl-list li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.3rem 0; border-bottom: 1px solid rgb(231 238 236 / .16); }
+  .incl-list svg { flex: none; color: var(--c-retama); margin-top: .1rem; }
+  .incl-list div { display: grid; gap: .2rem; }
+  .incl-list strong { font: 400 1.2rem/1.2 var(--font-display); }
+  .incl-list span { color: var(--c-on-lake-muted); font-size: .95rem; line-height: 1.45; }
+
+  /* TARIFAS */
+  .rates-wrap { display: grid; gap: 1.75rem; }
+  .rates-table { width: 100%; border-collapse: collapse; background: var(--c-snow); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 0 var(--c-line); }
+  .rates-table th, .rates-table td { padding: 1.1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--c-line); }
+  .rates-table thead th { font: 600 .78rem/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted); background: var(--c-fog-2); }
+  .rates-table thead th.s-alta { background: #f6e4b0; color: var(--c-ink); }
+  .rates-table tbody th { display: grid; gap: .15rem; font-weight: 400; }
+  .rt-name { font: 400 1.45rem/1.1 var(--font-display); }
+  .rt-cap { font-size: .86rem; color: var(--c-muted); }
+  .rates-table td { font: 400 1.35rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .rates-table tbody tr:last-child > * { border-bottom: 0; }
+  .season-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .season-legend li { display: grid; gap: .25rem; padding: 1rem 1.1rem; border-radius: 10px; border-top: 4px solid var(--c-line-strong); background: rgb(255 255 255 / .45); }
+  .season-legend li.s-media { border-top-color: var(--c-teal); }
+  .season-legend li.s-alta { border-top-color: var(--c-retama); }
+  .season-legend strong { font: 400 1.15rem/1.2 var(--font-display); }
+  .season-legend span { font-size: .93rem; }
+  .season-legend em { font-style: normal; font-size: .86rem; font-weight: 600; color: var(--c-teal); }
+  .rates-note { font-size: .95rem; }
+
+  /* DIRECTO */
+  .direct { background: var(--c-retama); padding-block: clamp(4rem, 8vw, 6.5rem); }
+  .direct .kicker { color: var(--c-ink); }
+  .direct-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .direct-num { font: 400 clamp(7rem, 18vw, 13rem)/.85 var(--font-display); letter-spacing: -.04em; margin-top: .75rem; }
+  .direct-num span { font-size: .45em; letter-spacing: 0; margin-left: .05em; }
+  .direct-lead { font: 400 1.35rem/1.35 var(--font-display); max-width: 22ch; margin-top: 1rem; }
+  .direct-copy { display: grid; gap: 1.25rem; justify-items: start; }
+  .direct-copy h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+  .ticks--dark { grid-template-columns: 1fr; gap: .7rem; }
+  .ticks--dark li::before { border-color: var(--c-ink); }
+
+  /* CÓMO LLEGAR */
+  .how-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+  .how-copy { display: grid; gap: 1.3rem; justify-items: start; }
+  .routes { list-style: none; margin: 0; padding: 0; counter-reset: r; display: grid; gap: 1.2rem; }
+  .routes li { counter-increment: r; display: grid; grid-template-columns: 2.4rem 1fr; column-gap: .9rem; }
+  .routes li::before { content: counter(r); grid-row: span 2; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--c-lake); color: var(--c-snow); font: 400 1rem/1 var(--font-display); }
+  .routes h3 { font-size: 1.3rem; }
+  .routes p { color: var(--c-muted); margin-top: .25rem; }
+  .winter { display: flex; gap: .6rem; align-items: flex-start; padding: .9rem 1rem; background: #d6e5ec; border-radius: 10px; font-size: .95rem; }
+  .winter svg { flex: none; margin-top: .15rem; color: var(--c-teal); }
+  .map { margin: 0; }
+  .map svg { width: 100%; height: auto; border-radius: 14px; }
+  .map .route { animation: dash 30s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -400; } }
+  .map figcaption { margin-top: .75rem; font-size: .95rem; color: var(--c-muted); }
+  .map figcaption span { font-weight: 700; color: var(--c-ink); }
+
+  /* ZONA */
+  .zone { background: var(--c-snow); }
+  .zone-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1.5rem; }
+  .spot { display: grid; gap: .9rem; align-content: start; }
+  .spot img { width: 100%; border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; }
+  .spot--big { grid-row: span 2; }
+  .spot--big img { aspect-ratio: 4 / 5; }
+  .spot--big h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+  .spot-body { display: grid; gap: .45rem; }
+  .spot-meta { font: 600 .76rem/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--c-teal); }
+  .spot-body p:not(.spot-meta):not(.spot-tags) { color: var(--c-muted); font-size: .98rem; }
+  .spot-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
+
+  /* GALERÍA */
+  .gallery-sec { padding-top: 0; background: var(--c-snow); }
+  .gal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; margin-bottom: 1.75rem; }
+  .gal-head h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+
+  /* OPINIONES */
+  .reviews-grid { display: grid; grid-template-columns: .85fr 1.3fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .reviews-head { display: grid; gap: 1.1rem; position: sticky; top: 6.5rem; }
+  .score { display: flex; gap: 1rem; align-items: center; margin-top: .5rem; }
+  .score > strong { font: 400 4.2rem/1 var(--font-display); color: var(--c-lake); }
+  .score > span { display: grid; gap: .2rem; font-size: .92rem; color: var(--c-muted); max-width: 24ch; }
+  .stars { color: #b3831a; letter-spacing: .12em; font-size: 1.1rem; }
+  .quotes { display: grid; gap: 1.25rem; }
+  .quote { margin: 0; padding: clamp(1.5rem, 3vw, 2.25rem); background: var(--c-snow); border-radius: 14px; display: grid; gap: 1.25rem; box-shadow: 0 1px 0 var(--c-line); }
+  .quote:nth-child(2) { margin-left: clamp(0rem, 5vw, 4rem); }
+  .quote blockquote { margin: 0; }
+  .quote blockquote p { font: 400 clamp(1.2rem, 2vw, 1.45rem)/1.45 var(--font-display); }
+  .quote blockquote p::before { content: '“'; color: var(--c-teal); }
+  .quote blockquote p::after { content: '”'; color: var(--c-teal); }
+  .quote figcaption { display: grid; font-size: .92rem; }
+  .quote figcaption span { color: var(--c-muted); }
+
+  /* PREGUNTAS */
+  .faqs { background: var(--c-snow); }
+  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .faq-side { display: grid; gap: 1.25rem; }
+  .faq-side a { color: var(--c-teal); font-weight: 600; }
+  .pet { margin: .5rem 0 0; display: grid; gap: .6rem; }
+  .pet img { width: 100%; border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; }
+  .pet figcaption { font-size: .92rem; color: var(--c-muted); }
+  .faqs :global(summary) { font-size: 1.08rem; min-height: 44px; }
+  .faqs :global(details) { border-color: var(--c-line-strong); }
+
+  /* RESERVAR */
+  .book-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .book-copy { display: grid; gap: 1.3rem; position: sticky; top: 6.5rem; }
+  .book-points { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .book-points li { position: relative; padding-left: 1.6rem; }
+  .book-points li::before { content: ''; position: absolute; left: 0; top: .5em; width: .6rem; height: .6rem; background: var(--c-retama); clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%); }
+  .book-alt { display: grid; gap: .3rem; padding-top: 1.25rem; border-top: 1px solid rgb(231 238 236 / .18); color: var(--c-on-lake-muted); }
+  .book-alt a { color: var(--c-on-lake); font-weight: 600; padding: .3rem 0; justify-self: start; }
+  .book-card { background: var(--c-snow); color: var(--c-ink); border-radius: 16px; padding: clamp(1.25rem, 3vw, 2.25rem); }
+
+  @media (max-width: 1080px) {
+    .zone-grid { grid-template-columns: 1fr 1fr; }
+    .spot--big { grid-column: 1 / -1; grid-row: auto; }
+    .spot--big img { aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 900px) {
+    .hero-grid, .place-grid, .unit, .incl-grid, .how-grid, .reviews-grid, .faq-grid, .book-grid, .direct-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: .5rem; }
+    .hero-fig { justify-self: center; width: min(100%, 440px); order: -1; }
+    .hero-img { aspect-ratio: 5 / 4; }
+    .hero-fig figcaption { display: none; }
+    .hero-inset { left: -.5rem; }
+    .qsearch { grid-template-columns: 1fr 1fr; }
+    .qsearch label:nth-of-type(3) { grid-column: 1 / -1; }
+    .qsearch .btn { grid-column: 1 / -1; }
+    .unit--flip .unit-media { order: 0; }
+    .unit-media { max-width: 520px; }
+    .reviews-head, .book-copy { position: static; }
+    .quote:nth-child(2) { margin-left: 0; }
+    .map { order: 2; }
+  }
+  @media (max-width: 640px) {
+    .hero-facts { grid-template-columns: 1fr; gap: .55rem; }
+    .hero-facts li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; }
+
+    .hero-cta { width: 100%; }
+    .hero-cta .btn { flex: 1 1 100%; }
+    .zone-grid { grid-template-columns: 1fr; }
+    .incl-list { grid-template-columns: 1fr; }
+    .ticks { grid-template-columns: 1fr; }
+    .unit-specs { grid-template-columns: 1fr 1fr; gap: .9rem 1.25rem; }
+    .unit-specs div:last-child { grid-column: 1 / -1; }
+    .unit-foot .btn { width: 100%; }
+    .season-legend { grid-template-columns: 1fr; }
+    .place-facts dt { font-size: 1.6rem; }
+    /* Tabla de tarifas como tarjetas por cabaña */
+    .rates-table, .rates-table tbody, .rates-table tr, .rates-table th, .rates-table td { display: block; }
+    .rates-table { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+    .rates-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .rates-table tbody { display: grid; gap: 1rem; }
+    .rates-table tbody tr { background: var(--c-snow); border-radius: 12px; box-shadow: 0 1px 0 var(--c-line); padding: .4rem 1.1rem; }
+    .rates-table tbody th { padding: .8rem 0; }
+    .rates-table td { display: flex; justify-content: space-between; align-items: baseline; padding: .75rem 0; font-size: 1.25rem; }
+    .rates-table td::before { content: attr(data-label); font: 500 .9rem/1.2 var(--font-body); color: var(--c-muted); }
+    .rates-table tbody tr:last-child > * { border-bottom: 1px solid var(--c-line); }
+    .rates-table tbody tr > *:last-child { border-bottom: 0 !important; }
+  }
+</style>

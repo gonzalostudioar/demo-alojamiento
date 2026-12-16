@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Topo from '../components/Topo.astro';
+import '../styles/theme.css';
+---
+<Base title="Página no encontrada" noindex>
+  <section class="nf">
+    <Topo seed={11} rings={16} cx={640} cy={420} class="nf-topo" />
+    <div class="container nf-in">
+      <p class="kicker">Error 404</p>
+      <h1>Este sendero no lleva a ningún lado.</h1>
+      <p class="lede">Puede que el enlace haya cambiado. Volvé al inicio para ver las cabañas o consultar fechas.</p>
+      <div class="nf-cta"><a class="btn" href="/">Volver al inicio</a><a class="btn btn--ghost" href="/#reservar">Consultar fechas</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { position: relative; isolation: isolate; overflow: hidden; min-height: 80vh; display: grid; align-items: center; }
+  .nf :global(.nf-topo) { color: rgb(27 95 109 / .16); }
+  .nf-in { text-align: center; display: grid; justify-items: center; gap: 1.25rem; padding-block: 5rem; }
+  .nf h1 { font-size: clamp(2.6rem, 7vw, 5rem); max-width: 16ch; }
+  .nf-cta { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+</style>
